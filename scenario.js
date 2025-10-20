@@ -4,7 +4,7 @@ import { sleep, check } from "k6";
 // 부하 생성 옵션
 export const options = {
   stages: [
-    { duration: "10m", target: 100 }, // 10분 동안 100 VU로 ramp-up
+    { duration: "10m", target: 1000 }, // 10분 동안 100 VU로 ramp-up
   ],
 };
 
@@ -16,12 +16,10 @@ function login() {
   if (tokens[__VU]) return tokens[__VU];
 
   let res = http.post(
-    "http://192.168.219.105:8080/sj-member-service/member/login",
+    "http://sj-alb-1224282978.ap-northeast-2.elb.amazonaws.com:80/sj-member-service/member/login",
     JSON.stringify({ email: "test@gmail.com", password: "password" }),
     { headers: { "Content-Type": "application/json" } }
   );
-
-  console.log("LOGIN RESPONSE:", res.status, res.body);
 
   let body = JSON.parse(res.body);
   tokens[__VU] = body.token || body.accessToken || body.data?.token;
@@ -47,7 +45,7 @@ export default function () {
   };
 
   http.post(
-    "http://192.168.219.105:8080/sj-shop-service/shopSearch?page=2&size=50",
+    "http://sj-alb-1224282978.ap-northeast-2.elb.amazonaws.com:80/sj-shop-service/shopSearch?page=2&size=50",
     JSON.stringify(shopPayload),
     { headers: { "Content-Type": "application/json" } }
   );
@@ -56,7 +54,7 @@ export default function () {
   // 3️⃣ 리뷰 검색
   // -----------------------
   http.get(
-    "http://192.168.219.105:8080/sj-review-service/review/1/reviews?page=3&size=50"
+    "http://sj-alb-1224282978.ap-northeast-2.elb.amazonaws.com:80/sj-review-service/review/1/reviews?page=3&size=50"
   );
 
   // -----------------------
@@ -79,7 +77,7 @@ export default function () {
   };
 
   let orderRes = http.post(
-    "http://192.168.219.105:8080/sj-ordering-service/order",
+    "http://sj-alb-1224282978.ap-northeast-2.elb.amazonaws.com:80/sj-ordering-service/order",
     JSON.stringify(orderPayload),
     {
       headers: {
@@ -105,7 +103,7 @@ export default function () {
   };
 
   let reviewRes = http.post(
-    "http://192.168.219.105:8080/sj-review-service/review/1",
+    "http://sj-alb-1224282978.ap-northeast-2.elb.amazonaws.com:80/sj-review-service/review/1",
     reviewPayload,
     {
       headers: {
